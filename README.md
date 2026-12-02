@@ -40,11 +40,13 @@ The system occupies the middle ground between overengineered institutional LMS p
 
 | Tool | Purpose |
 |------|---------|
-| Python 3.14 | Primary implementation language |
+| Python 3.10+ | Primary implementation language |
 | FastAPI | REST API framework with auto OpenAPI docs |
 | Uvicorn | ASGI server |
 | Pydantic v2 | Request/response validation and serialisation |
-| pytest 9.x | Unit and integration testing — 265 tests |
+| MongoDB (PyMongo) | Persistent document storage via MongoDB Atlas |
+| React + Vite | Frontend dashboard (in `frontend/`) |
+| pytest | Unit, API and MongoDB integration testing |
 | pytest-cov | Coverage reporting |
 | httpx | HTTP client for API integration tests |
 | Mermaid.js | UML diagrams embedded in Markdown |
@@ -57,95 +59,51 @@ The system occupies the middle ground between overengineered institutional LMS p
 ```text
 student-assignment-tracker/
 │
-├── .github/
-│   └── workflows/
-│       └── ci.yml                ← GitHub Actions CI/CD pipeline
+├── backend/                      ← Python / FastAPI backend
+│   ├── src/                      ← Domain model classes
+│   │   ├── user.py
+│   │   ├── student.py
+│   │   ├── lecturer.py
+│   │   ├── course.py
+│   │   ├── assignment.py
+│   │   ├── submission.py
+│   │   ├── grade.py
+│   │   ├── notification.py
+│   │   └── enrollment.py
+│   │
+│   ├── creational_patterns/      ← Object creation design patterns
+│   ├── repositories/             ← Persistence layer
+│   │   └── database/
+│   │       └── mongodb.py        ← MongoDB repository implementations
+│   ├── services/                 ← Business logic layer
+│   ├── api/                      ← REST API layer (FastAPI)
+│   │   ├── main.py
+│   │   ├── schemas.py
+│   │   ├── dependencies.py
+│   │   ├── seed_demo.py
+│   │   └── routes/
+│   ├── tests/                    ← Full backend test suite
+│   ├── requirements.txt          ← Backend dependencies
+│   ├── .env.example              ← MongoDB / CORS configuration template
+│   ├── pytest.ini
+│   └── run.ps1                   ← Backend start script
 │
-├── src/                          ← Domain model classes
-│   ├── user.py
-│   ├── student.py
-│   ├── lecturer.py
-│   ├── course.py
-│   ├── assignment.py
-│   ├── submission.py
-│   ├── grade.py
-│   ├── notification.py
-│   └── enrollment.py
-│
-├── creational_patterns/          ← Object creation design patterns
-│   ├── simple_factory.py
-│   ├── factory_method.py
-│   ├── abstract_factory.py
-│   ├── builder.py
-│   ├── prototype.py
-│   └── singleton.py
-│
-├── repositories/                 ← Persistence layer
-│   ├── base.py
-│   ├── interfaces.py
-│   ├── inmemory/
-│   ├── filesystem/
-│   ├── database/
-│   └── factory/
-│
-├── services/                     ← Business logic layer
-│   ├── base.py
-│   ├── user_service.py
-│   ├── assignment_service.py
-│   └── submission_service.py
-│
-├── api/                          ← REST API layer (FastAPI)
-│   ├── main.py
-│   ├── schemas.py
-│   ├── dependencies.py
-│   └── routes/
-│       ├── users.py
-│       ├── assignments.py
-│       └── submissions.py
-│
-├── tests/                        ← Full test suite (395 tests)
-│   ├── conftest.py
-│   ├── test_simple_factory.py
-│   ├── test_factory_method.py
-│   ├── test_abstract_factory.py
-│   ├── test_builder.py
-│   ├── test_prototype.py
-│   ├── test_singleton.py
-│   ├── test_repository_factory.py
-│   ├── test_storage_backends.py
-│   ├── services/
-│   │   ├── test_user_service.py
-│   │   ├── test_assignment_service.py
-│   │   └── test_submission_service.py
-│   └── api/
-│       └── test_api.py
+├── frontend/                     ← React + Vite dashboard
+│   ├── src/
+│   ├── package.json
+│   └── run.ps1
 │
 ├── docs/                         ← System documentation
-│   ├── api/
-│   │   ├── openapi.yaml
-│   │   ├── API_DOCS.md
-│   │   ├── swagger_ui.png
-│   │   └── swagger_ui_detail.png
-│   ├── export_openapi.py
-│   ├── DOMAIN_MODEL.md
-│   ├── CLASS_DIAGRAM.md
-│   ├── state_diagrams/
-│   └── activity_diagrams/
-│
 ├── screenshots/
-│   ├── kanban_board.png
-│   ├── branch_protection.png
-│   ├── ci_passing.png
-│   ├── cd_passing.png
-│   ├── artifact.png
-│   ├── release.png
-│   └── pr_blocked.png
+├── .github/workflows/ci.yml      ← GitHub Actions CI/CD pipeline
 │
-├── requirements.txt              ← Pinned dependencies for CI
-├── pytest.ini
-├── PROTECTION.md                 ← Branch protection documentation
-├── CHANGELOG.md
-└── README.md
+├── run-backend.ps1               ← Start API from the repo root
+├── run-frontend.ps1              ← Start frontend from the repo root
+├── AGENTS.md                      ← Guide for contributors and AI agents
+├── .gitattributes                 ← Cross-platform line-ending rules
+├── .editorconfig                  ← Shared editor formatting
+├── README.md
+└── ...
 ```
 
 ---
@@ -168,17 +126,14 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for full setup instructions, coding sta
 
 | Feature | Complexity | Label | Description |
 |---------|-----------|-------|-------------|
-| CourseService + endpoints | Low | `good-first-issue` | Expose course CRUD via REST API |
-| Enrollment API endpoint | Low | `good-first-issue` | `POST /api/enrollments` for student enrollment |
 | Increase test coverage | Low | `good-first-issue` | `lecturer.py` at 64%, `enrollment.py` at 74% |
 | Pagination on list endpoints | Medium | `good-first-issue` | Add `?page=` and `?limit=` to all GET list routes |
 | JWT Authentication | Medium | `good-first-issue` | Replace role-based ID passing with JWT tokens |
 | Email notifications | Medium | `feature-request` | Integrate SendGrid for deadline/grade alerts |
-| SQLite database backend | Medium | `feature-request` | Implement database stubs in `repositories/database/` |
-| React student dashboard | High | `feature-request` | Frontend for deadline tracking and submissions |
+| Notification API | Medium | `feature-request` | Expose unread notifications and mark-as-read endpoints |
 | Docker support | Medium | `feature-request` | `Dockerfile` and `docker-compose.yml` |
 
-See [ROADMAP.md](./ROADMAP.md) for the full list of planned features.
+See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full list of planned features.
 
 ---
 
@@ -191,7 +146,7 @@ This project uses **GitHub Actions** for automated testing and releases.
 ```
 Push to any branch
       ↓
-CI: Run 395 tests (pytest)
+CI: Run 321 tests (pytest)
       ↓
   Tests pass? ──No──→ PR blocked from merging
       ↓ Yes
@@ -208,12 +163,14 @@ GitHub Release created automatically (v1.0.x)
 
 | Job | Trigger | What it does |
 |-----|---------|-------------|
-| `Run Tests` | Every push, every PR | Runs 395 tests, uploads results + coverage as artifacts |
+| `Run Tests` | Every push, every PR | Runs 321 tests, uploads results + coverage as artifacts |
 | `Build Release Artifact` | Merge to `main` only | Builds Python wheel, creates GitHub Release |
 
 ### Running Tests Locally
 
 ```bash
+cd backend
+
 # Install dependencies
 pip install -r requirements.txt
 
@@ -230,7 +187,7 @@ The `main` branch is protected:
 - All changes must go through a pull request
 - CI must pass before merging is allowed
 - At least 1 review required
-- See [`PROTECTION.md`](./PROTECTION.md) for full details
+- See [`docs/PROTECTION.md`](./docs/PROTECTION.md) for full details
 
 ---
 
@@ -238,25 +195,54 @@ The `main` branch is protected:
 
 ### Prerequisites
 
-- Python 3.8+
+- Python 3.10+
 - pip
+- Node.js 18+ (for the frontend)
 
 ### Installation
 
 ```bash
 git clone https://github.com/219181527/student-assignment-tracker.git
-cd student-assignment-tracker
-pip install pytest pytest-cov fastapi uvicorn httpx
+cd student-assignment-tracker/backend
+pip install -r requirements.txt
 ```
+
+### Configure MongoDB
+
+Copy `backend/.env.example` to `backend/.env` and fill in your connection string:
+
+```env
+STORAGE_BACKEND=DATABASE
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DB=student_assignment_tracker
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
+
+`.env` is git-ignored. If `MONGODB_URI` is set, the API uses MongoDB
+automatically; otherwise it falls back to in-memory storage.
 
 ### Run the API
 
 ```bash
+cd backend
 uvicorn api.main:app --reload
+```
+
+Or from the repository root (Windows PowerShell):
+
+```powershell
+.\run-backend.ps1
+```
+
+Optional one-step demo data (works with MongoDB):
+
+```powershell
+.\run-backend.ps1 -SeedDemo
 ```
 
 | URL | Description |
 |-----|-------------|
+| `http://localhost:8000/` | Redirects to the interactive API docs |
 | `http://localhost:8000/docs` | Swagger UI — interactive API explorer |
 | `http://localhost:8000/redoc` | ReDoc — clean reference documentation |
 | `http://localhost:8000/health` | Health check |
@@ -265,6 +251,8 @@ uvicorn api.main:app --reload
 ### Run Tests
 
 ```bash
+cd backend
+
 # Full test suite
 pytest tests/ -v
 
@@ -275,6 +263,7 @@ pytest tests/ -v --cov=src --cov=creational_patterns --cov=repositories --cov=se
 ### Verify CRUD Operations
 
 ```bash
+cd backend
 python -c "
 from repositories.factory import RepositoryFactory
 from src.student import Student
@@ -303,7 +292,7 @@ print(repo.find_by_id('s1'))        # None
 
 ## 🏗️ Architecture
 
-### Domain Layer (`/src`)
+### Domain Layer (`/backend/src`)
 
 Nine domain classes with private attributes, typed method signatures, and enforced business rules:
 
@@ -321,7 +310,7 @@ Nine domain classes with private attributes, typed method signatures, and enforc
 
 ---
 
-### Creational Patterns (`/creational_patterns`)
+### Creational Patterns (`/backend/creational_patterns`)
 
 Six design patterns applied to real domain problems:
 
@@ -336,15 +325,17 @@ Six design patterns applied to real domain problems:
 
 ---
 
-### Service Layer (`/services`)
+### Service Layer (`/backend/services`)
 
-Business logic encapsulated in three service classes, each injected with a `RepositoryFactory`:
+Business logic encapsulated in service classes, each injected with a `RepositoryFactory`:
 
 | Service | Responsibility |
 |---------|---------------|
 | `UserService` | Registration (duplicate prevention), login, profile updates |
 | `AssignmentService` | Full `DRAFT → PUBLISHED → CLOSED` lifecycle with ownership enforcement |
 | `SubmissionService` | Enrollment validation, one-submission rule, score range checks, grading |
+| `CourseService` | Course catalogue creation, lookup, and deactivation |
+| `EnrollmentService` | Student ↔ course enrollment, duplicate prevention, dropping |
 
 All services share a typed exception hierarchy that maps directly to HTTP status codes:
 
@@ -357,23 +348,25 @@ All services share a typed exception hierarchy that maps directly to HTTP status
 
 ---
 
-### REST API (`/api`)
+### REST API (`/backend/api`)
 
 Built with **FastAPI**. Auto-documented via Swagger UI at `/docs`.
 
-**25 endpoints across 3 routers:**
+**Five routers:**
 
 | Router | Prefix | Endpoints |
 |--------|--------|-----------|
 | Users | `/api/users` | Register, login, get, list, update students and lecturers |
 | Assignments | `/api/assignments` | Create, publish, close, delete, update, list, overdue |
 | Submissions | `/api/submissions` | Submit, grade, get, list by assignment/student |
+| Courses | `/api/courses` | Create, get, list, deactivate courses |
+| Enrollments | `/api/enrollments` | Enroll, drop, list by student/course |
 
 See [`docs/api/API_DOCS.md`](./docs/api/API_DOCS.md) for the full endpoint reference.
 
 ---
 
-### Persistence Layer (`/repositories`)
+### Persistence Layer (`/backend/repositories`)
 
 A repository pattern implementation with swappable storage backends:
 
@@ -391,7 +384,12 @@ Repository[T, ID]              ← Generic interface (6 CRUD operations)
 
 **Filesystem** — JSON file backing store. Data persists across restarts. Fully implemented for `Student`, `Course`, `Lecturer`, and `Notification`.
 
-**Database** — Pluggable stub. All methods raise `NotImplementedError` with implementation guidance. To activate: install SQLAlchemy or PyMongo, implement the stub classes, switch `RepositoryFactory("DATABASE")`. Zero changes to domain classes or tests required.
+**Database (MongoDB)** — Fully implemented in `backend/repositories/database/mongodb.py`.
+Every entity lives in its own collection (`students`, `lecturers`, `courses`,
+`assignments`, `submissions`, `grades`, `notifications`, `enrollments`).
+Related records are linked by ID and re-hydrated into domain objects on read,
+so the service and API layers are storage-agnostic. Passwords are stored only
+as SHA-256 hashes. Configure via `MONGODB_URI` / `MONGODB_DB`.
 
 #### Storage Abstraction — `RepositoryFactory`
 
@@ -417,7 +415,16 @@ The Factory Pattern was chosen over Dependency Injection because the storage bac
 ## 🧪 Testing
 
 ```
-265 tests | 74%+ coverage
+321 offline unit/API tests + 7 MongoDB integration tests | 74%+ coverage
+```
+
+MongoDB integration tests run only when `TEST_MONGODB_URI` is set; they use a
+throw-away database and drop it afterwards:
+
+```powershell
+cd backend
+$env:TEST_MONGODB_URI = "mongodb+srv://..."
+python -m pytest tests/test_mongodb_integration.py tests/test_mongodb_e2e.py -v
 ```
 
 | Module | Tests | What's covered |
@@ -428,12 +435,16 @@ The Factory Pattern was chosen over Dependency Injection because the storage bac
 | `test_builder.py` | 22 | Attribute setting, chaining, Director templates |
 | `test_prototype.py` | 15 | Clone independence, registry isolation |
 | `test_singleton.py` | 16 | Identity, thread safety (20 threads) |
-| `test_repository_factory.py` | 32 | Backend routing, caching, isolation |
+| `test_repository_factory.py` | 34 | Backend routing, caching, isolation |
 | `test_storage_backends.py` | 39 | FileSystem CRUD, JSON persistence |
+| `test_mongodb_integration.py` | 4 | Atlas persistence, password hashing, restart hydration |
 | `tests/services/test_user_service.py` | 21 | Registration, login, profile management |
 | `tests/services/test_assignment_service.py` | 22 | Assignment lifecycle, ownership rules |
 | `tests/services/test_submission_service.py` | 30 | Submission, grading, score validation |
 | `tests/api/test_api.py` | 30 | End-to-end API integration tests |
+| `tests/api/test_courses_api.py` | 3 | Course and enrollment API flow |
+| `tests/api/test_e2e_full.py` | 26 | Every endpoint, happy path + all error branches |
+| `tests/test_mongodb_e2e.py` | 3 | Full Mongo workflow, restart hydration, repo queries |
 
 ---
 
@@ -454,14 +465,14 @@ Development tracked using GitHub's native tooling:
 
 | Document | Description |
 |----------|-------------|
-| [System Specification](./SPECIFICATION.md) | Functional and non-functional requirements |
-| [System Architecture](./ARCHITECTURE.md) | High-level architecture decisions |
+| [System Specification](./docs/SPECIFICATION.md) | Functional and non-functional requirements |
+| [System Architecture](./docs/ARCHITECTURE.md) | High-level architecture decisions |
 | [Stakeholder Analysis](./docs/STAKEHOLDERS.md) | Roles, interests, and influence |
 | [Requirements](./docs/REQUIREMENTS.md) | FR1–FR9 with acceptance criteria |
 | [Use Cases](./docs/USE_CASES.md) | UC1–UC9 with specifications |
 | [Domain Model](./docs/DOMAIN_MODEL.md) | Entities, relationships, business rules |
 | [Class Diagram](./docs/CLASS_DIAGRAM.md) | Full UML with method signatures |
-| [Repository Class Diagram](./repositories/REPOSITORY_CLASS_DIAGRAM.md) | Repository layer UML |
+| [Repository Class Diagram](./backend/repositories/REPOSITORY_CLASS_DIAGRAM.md) | Repository layer UML |
 | [State Diagrams](./docs/state_diagrams/) | Lifecycle diagrams for all 8 entities |
 | [Activity Diagrams](./docs/activity_diagrams/) | Flow diagrams for all 8 use cases |
 

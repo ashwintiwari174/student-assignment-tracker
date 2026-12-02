@@ -141,6 +141,10 @@ vite.config.ts.timestamp-*
 # Python caching
 __pycache__/
 *.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
 
 # Test coverage
 .coverage

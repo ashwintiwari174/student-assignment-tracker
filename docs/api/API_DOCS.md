@@ -26,6 +26,10 @@ Documentation is available in three formats:
 
 ```bash
 # From the repo root
+.\run-backend.ps1
+
+# Or from the backend folder
+cd backend
 uvicorn api.main:app --reload
 ```
 

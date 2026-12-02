@@ -20,6 +20,9 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -52,7 +55,7 @@ jobs:
         if: always()
         with:
           name: test-results
-          path: test-results.xml
+          path: backend/test-results.xml
           retention-days: 30
 
       - name: Upload coverage report
@@ -60,7 +63,7 @@ jobs:
         if: always()
         with:
           name: coverage-report
-          path: coverage.xml
+          path: backend/coverage.xml
           retention-days: 30
 
   # =========================================================================
@@ -73,6 +76,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -103,7 +109,7 @@ jobs:
                   "pydantic>=2.0.0",
                   "httpx>=0.24.0",
               ],
-              python_requires=">=3.8",
+              python_requires=">=3.10",
               description="A RESTful API for managing academic assignments, submissions, and grading.",
               author="Mongameli Shasha",
               url="https://github.com/219181527/student-assignment-tracker",
@@ -120,7 +126,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: student-assignment-tracker-wheel
-          path: dist/*.whl
+          path: backend/dist/*.whl
           retention-days: 90
 
       - name: Create GitHub Release
@@ -132,20 +138,21 @@ jobs:
             ## Student Assignment Tracker v1.0.${{ github.run_number }}
 
             ### What's included
-            - REST API with 25 endpoints (FastAPI)
-            - Service layer: UserService, AssignmentService, SubmissionService
-            - Repository layer with in-memory, filesystem, and database stubs
-            - 265 tests passing
+            - REST API (FastAPI) with users, assignments, submissions, courses, and enrollments
+            - Service layer: UserService, AssignmentService, SubmissionService, CourseService, EnrollmentService
+            - Repository layer with in-memory, filesystem, and MongoDB backends
+            - 321 unit/API tests + MongoDB integration tests
 
             ### Install
             ```bash
             pip install student_assignment_tracker-1.0.0-py3-none-any.whl
+            cd backend
             uvicorn api.main:app --reload
             ```
 
             ### API Docs
             Once running, visit http://localhost:8000/docs
-          files: dist/*.whl
+          files: backend/dist/*.whl
           draft: false
           prerelease: false
         env:

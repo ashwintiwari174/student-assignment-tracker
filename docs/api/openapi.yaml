@@ -948,12 +948,286 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/courses:
+    post:
+      tags:
+      - Courses
+      summary: Create a course
+      description: Create a new course. Course IDs and codes must be unique.
+      operationId: create_course_api_courses_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseCreateRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '409':
+          description: Course ID or code already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+      - Courses
+      summary: List courses
+      description: Return every course, optionally filtering to active ones.
+      operationId: list_courses_api_courses_get
+      parameters:
+      - name: active_only
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Only return active courses
+          default: false
+          title: Active Only
+        description: Only return active courses
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseResponse'
+                title: Response List Courses Api Courses Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/courses/{course_id}:
+    get:
+      tags:
+      - Courses
+      summary: Get a course by ID
+      operationId: get_course_api_courses__course_id__get
+      parameters:
+      - name: course_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Course Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/courses/{course_id}/deactivate:
+    post:
+      tags:
+      - Courses
+      summary: Deactivate a course
+      operationId: deactivate_course_api_courses__course_id__deactivate_post
+      parameters:
+      - name: course_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Course Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/enrollments:
+    post:
+      tags:
+      - Enrollments
+      summary: Enroll a student in a course
+      operationId: create_enrollment_api_enrollments_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentCreateRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '404':
+          description: Student or course not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Already enrolled or course inactive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/enrollments/student/{student_id}:
+    get:
+      tags:
+      - Enrollments
+      summary: List a student's enrollments
+      operationId: list_for_student_api_enrollments_student__student_id__get
+      parameters:
+      - name: student_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Student Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnrollmentResponse'
+                title: Response List For Student Api Enrollments Student  Student
+                  Id  Get
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/enrollments/course/{course_id}:
+    get:
+      tags:
+      - Enrollments
+      summary: List a course's enrollments
+      operationId: list_for_course_api_enrollments_course__course_id__get
+      parameters:
+      - name: course_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Course Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnrollmentResponse'
+                title: Response List For Course Api Enrollments Course  Course Id  Get
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/enrollments/{enrollment_id}/drop:
+    post:
+      tags:
+      - Enrollments
+      summary: Drop an active enrollment
+      operationId: drop_enrollment_api_enrollments__enrollment_id__drop_post
+      parameters:
+      - name: enrollment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Enrollment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          description: Enrollment is not ACTIVE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /health:
     get:
       tags:
       - Health
       summary: Health check
-      description: Returns 200 OK if the API is running.
+      description: Returns 200 OK if the API is running, plus the active storage backend.
       operationId: health_health_get
       responses:
         '200':
@@ -1013,6 +1287,62 @@ components:
       - course_id
       - lecturer_id
       title: AssignmentResponse
+    CourseCreateRequest:
+      properties:
+        course_id:
+          type: string
+          title: Course Id
+          description: Unique course identifier
+        course_name:
+          type: string
+          title: Course Name
+          description: Display name of the course
+        course_code:
+          type: string
+          title: Course Code
+          description: Short institutional code, e.g. CS301
+        credit_hours:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Credit Hours
+          description: Credit weighting
+          default: 15
+      type: object
+      required:
+      - course_id
+      - course_name
+      - course_code
+      title: CourseCreateRequest
+      example:
+        course_code: CS301
+        course_id: c1
+        course_name: Software Engineering
+        credit_hours: 15
+    CourseResponse:
+      properties:
+        course_id:
+          type: string
+          title: Course Id
+        course_name:
+          type: string
+          title: Course Name
+        course_code:
+          type: string
+          title: Course Code
+        credit_hours:
+          type: integer
+          title: Credit Hours
+        is_active:
+          type: boolean
+          title: Is Active
+      type: object
+      required:
+      - course_id
+      - course_name
+      - course_code
+      - credit_hours
+      - is_active
+      title: CourseResponse
     CreateAssignmentRequest:
       properties:
         lecturer_id:
@@ -1057,6 +1387,55 @@ components:
         lecturer_id: l1
         title: Domain Model Assignment
         total_marks: 100
+    EnrollmentCreateRequest:
+      properties:
+        student_id:
+          type: string
+          title: Student Id
+          description: ID of the student to enroll
+        course_id:
+          type: string
+          title: Course Id
+          description: ID of the target course
+        enrollment_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Enrollment Id
+          description: Optional custom enrollment ID
+      type: object
+      required:
+      - student_id
+      - course_id
+      title: EnrollmentCreateRequest
+      example:
+        course_id: c1
+        student_id: s1
+    EnrollmentResponse:
+      properties:
+        enrollment_id:
+          type: string
+          title: Enrollment Id
+        student_id:
+          type: string
+          title: Student Id
+        course_id:
+          type: string
+          title: Course Id
+        enrollment_date:
+          type: string
+          title: Enrollment Date
+        status:
+          type: string
+          title: Status
+      type: object
+      required:
+      - enrollment_id
+      - student_id
+      - course_id
+      - enrollment_date
+      - status
+      title: EnrollmentResponse
     ErrorResponse:
       properties:
         error:
@@ -1467,3 +1846,7 @@ tags:
   description: Create, update, publish, close, and delete assignments.
 - name: Submissions
   description: Submit assignments and manage grading.
+- name: Courses
+  description: Create and browse the course catalogue.
+- name: Enrollments
+  description: Enroll students in courses and manage active enrollments.

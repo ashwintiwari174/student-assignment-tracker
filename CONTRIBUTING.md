@@ -57,21 +57,26 @@ This lets you pull in future changes from the original repo.
 ### 4. Install Dependencies
 
 ```bash
+cd backend
 pip install -r requirements.txt
 ```
 
 ### 5. Verify the Setup
 
 ```bash
-# Run the full test suite — all 395 tests should pass
+# From backend/
+# Run the full test suite — all 321 offline tests should pass (7 Mongo tests skip)
 pytest tests/ -v
 ```
 
 ### 6. Run the API Locally
 
 ```bash
+# From backend/
 uvicorn api.main:app --reload
 ```
+
+Or from the repository root: `.\run-backend.ps1`.
 
 Open `http://localhost:8000/docs` to see the Swagger UI.
 
@@ -80,12 +85,14 @@ Open `http://localhost:8000/docs` to see the Swagger UI.
 ## Project Structure
 
 ```
-src/                  ← Domain model classes (User, Student, Assignment, etc.)
-creational_patterns/  ← Design pattern implementations
-repositories/         ← Persistence layer (in-memory, filesystem, database stubs)
-services/             ← Business logic (UserService, AssignmentService, etc.)
-api/                  ← FastAPI REST endpoints and schemas
-tests/                ← Full test suite
+backend/              ← Python / FastAPI application
+  src/                ← Domain model classes (User, Student, Assignment, etc.)
+  creational_patterns/← Design pattern implementations
+  repositories/       ← Persistence layer (in-memory, filesystem, MongoDB)
+  services/           ← Business logic services
+  api/                ← FastAPI REST endpoints and schemas
+  tests/              ← Full backend test suite
+frontend/             ← React + Vite dashboard
 docs/                 ← API documentation and diagrams
 ```
 
@@ -124,7 +131,7 @@ def register_student(self, user_id: str, name: str, email: str) -> Student:
 
 ### Architecture Rules
 
-- **Domain classes** (`src/`) must not import from `services/` or `api/`
+- **Domain classes** (`backend/src/`) must not import from `services/` or `api/`
 - **Services** must use repositories for all persistence — no direct domain
   object storage
 - **API routes** must only call service methods — never repositories directly
@@ -135,6 +142,7 @@ def register_student(self, user_id: str, name: str, email: str) -> Student:
 Before submitting a PR, run:
 
 ```bash
+# From backend/
 # Check for style issues
 pip install flake8
 flake8 src/ services/ api/ --max-line-length=100
@@ -149,7 +157,7 @@ black src/ services/ api/
 ## Running Tests
 
 ```bash
-# Run all tests
+# Run all tests (from backend/)
 pytest tests/ -v
 
 # Run a specific test file
@@ -203,6 +211,7 @@ Write your code, add tests, update documentation if needed.
 ### 3. Run Tests Locally
 
 ```bash
+cd backend
 pytest tests/ -v
 ```
 
