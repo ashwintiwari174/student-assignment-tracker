@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ashwintiwari174-student-assignment-tracker-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: STORAGE_BACKEND
+        value: DATABASE
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: student_assignment_tracker
+      - key: CORS_ORIGINS
+        value: https://ashwintiwari174.github.io

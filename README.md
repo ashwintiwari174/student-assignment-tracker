@@ -221,6 +221,34 @@ CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 `.env` is git-ignored. If `MONGODB_URI` is set, the API uses MongoDB
 automatically; otherwise it falls back to in-memory storage.
 
+### Cloud deployment: GitHub Pages, Render, and MongoDB Atlas
+
+The GitHub Pages site hosts the React frontend only. The FastAPI service and
+MongoDB database run separately: Render hosts the API, and MongoDB Atlas stores
+the application data. The repository's `render.yaml` configures the API service
+and its environment variables.
+
+1. Create an Atlas cluster and a database user. In Atlas Network Access, allow
+   the outbound IP addresses shown for the Render service. Avoid `0.0.0.0/0`
+   unless you deliberately accept the wider exposure.
+2. In Render, create a new Blueprint from this repository and deploy
+   `render.yaml`. Enter the Atlas connection string when prompted for
+   `MONGODB_URI`; do not commit it to the repository. The service name in the
+   Blueprint provides the default API URL used by the Pages build.
+3. In the GitHub repository settings, set Pages' publishing source to
+   **GitHub Actions**. The workflow at `.github/workflows/pages.yml` builds the
+   frontend with the correct project-site path and deploys it on pushes to
+   `main`.
+4. If Render assigns a different service URL, add a repository Actions
+   variable named `VITE_API_BASE_URL` with the API origin (for example,
+   `https://your-service.onrender.com`). The workflow uses this variable in
+   preference to its Blueprint-based default.
+5. After deployment, check the API's `/health` endpoint and `/docs`, then test
+   a frontend flow that reads or writes data. The health endpoint reports the
+   selected storage backend; it does not verify Atlas credentials or network
+   access. Render's free web services may take longer to respond after idle
+   periods.
+
 ### Run the API
 
 ```bash

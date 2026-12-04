@@ -5,7 +5,8 @@ import react from '@vitejs/plugin-react';
 // enables CORS, so a direct base URL works too. Override with VITE_PROXY_TARGET.
 const target = process.env.VITE_PROXY_TARGET || 'http://localhost:8000';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/student-assignment-tracker/' : '/',
   plugins: [react()],
   server: {
     port: 5173,
@@ -25,4 +26,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
