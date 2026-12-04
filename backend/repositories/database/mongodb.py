@@ -29,7 +29,6 @@ SHA-256 hash (``User._password_hash``) and that hash is what is persisted here.
 """
 
 from __future__ import annotations
-
 import re
 import threading
 from datetime import date, datetime

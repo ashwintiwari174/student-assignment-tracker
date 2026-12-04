@@ -1,6 +1,30 @@
-node_modules
-dist
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Environment variables
 .env
-.env.local
-*.local
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local databases
+*.sqlite
+*.db
+
+# OS files
 .DS_Store
+Thumbs.db
