@@ -243,9 +243,11 @@ and its environment variables.
    workflow's fallback (`https://student-assignment-tracker-gjet.onrender.com`).
    If Render assigns a different service URL, either edit that file or add a
    repository Actions variable named `VITE_API_BASE_URL` with the origin (for
-   example, `https://your-service.onrender.com`). Use the origin only; do not
-   append `/api`, because the client paths already include it. The workflow
-   variable takes precedence over the committed value.
+   example, `https://your-service.onrender.com`). The workflow also accepts a
+   variable named `API_BASE_URL`, and the Vite config maps either name to the
+   value the app reads. Use the origin only; do not append `/api`, because the
+   client paths already include it. The workflow variable takes precedence over
+   the committed value.
 5. After deployment, check the API's `/health` endpoint and `/docs`, then test
    a frontend flow that reads or writes data. The health endpoint reports the
    selected storage backend; it does not verify Atlas credentials or network
