@@ -239,10 +239,13 @@ and its environment variables.
    **GitHub Actions**. The workflow at `.github/workflows/pages.yml` builds the
    frontend with the correct project-site path and deploys it on pushes to
    `main`.
-4. If Render assigns a different service URL, add a repository Actions
-   variable named `VITE_API_BASE_URL` with the API origin (for example,
-   `https://your-service.onrender.com`). The workflow uses this variable in
-   preference to its Blueprint-based default.
+4. The frontend's API origin lives in `frontend/.env.production` and is also the
+   workflow's fallback (`https://student-assignment-tracker-gjet.onrender.com`).
+   If Render assigns a different service URL, either edit that file or add a
+   repository Actions variable named `VITE_API_BASE_URL` with the origin (for
+   example, `https://your-service.onrender.com`). Use the origin only; do not
+   append `/api`, because the client paths already include it. The workflow
+   variable takes precedence over the committed value.
 5. After deployment, check the API's `/health` endpoint and `/docs`, then test
    a frontend flow that reads or writes data. The health endpoint reports the
    selected storage backend; it does not verify Atlas credentials or network
