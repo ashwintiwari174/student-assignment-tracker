@@ -89,18 +89,29 @@ planned for a future release.
 # CORS — allows the Vite dev server (and deployed frontends) to call the API
 # ---------------------------------------------------------------------------
 
-_cors_origins = [
-    origin.strip()
-    for origin in os.environ.get(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
-]
+_DEFAULT_CORS_ORIGINS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://ashwintiwari174.github.io",
+)
+
+# Always keep the built-in origins (dev server + GitHub Pages) so a deployment
+# that only sets CORS_ORIGINS to localhost does not lock out the hosted app.
+_cors_origins = list(_DEFAULT_CORS_ORIGINS)
+for _origin in os.environ.get("CORS_ORIGINS", "").split(","):
+    _origin = _origin.strip()
+    if _origin and _origin not in _cors_origins:
+        _cors_origins.append(_origin)
+
+# Every Vercel project and preview deployment gets a *.vercel.app origin.
+# Credentials are not used (login IDs are sent in the request body), so
+# allowing this pattern is safe and keeps preview deployments working.
+_VERCEL_ORIGIN_REGEX = r"https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.vercel\.app"
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins or ["*"],
+    allow_origin_regex=_VERCEL_ORIGIN_REGEX,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

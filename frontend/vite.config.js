@@ -17,8 +17,16 @@ export default defineConfig(({ command, mode }) => {
   // enables CORS, so a direct base URL works too. Override with VITE_PROXY_TARGET.
   const target = process.env.VITE_PROXY_TARGET || env.VITE_PROXY_TARGET || 'http://localhost:8000';
 
+  // GitHub Pages project sites are served from /student-assignment-tracker/,
+  // but Vercel (and other root-domain hosts) serve the app from '/'. Vercel
+  // sets VERCEL=1 automatically; VITE_BASE_PATH can override either default.
+  const base =
+    command === 'build'
+      ? process.env.VITE_BASE_PATH || (process.env.VERCEL ? '/' : '/student-assignment-tracker/')
+      : '/';
+
   return {
-    base: command === 'build' ? '/student-assignment-tracker/' : '/',
+    base,
     plugins: [react()],
     define: {
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl),

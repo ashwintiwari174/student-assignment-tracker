@@ -8,6 +8,8 @@ export const appConfig = {
   name: 'Student Assignment Tracker',
   shortName: 'Assignment Tracker',
   apiBaseUrl,
-  requestTimeout: 15000,
+  // Render's free tier sleeps after inactivity and can take ~40s to wake up,
+  // so allow more than the previous 15s before giving up on the first request.
+  requestTimeout: 90000,
   sessionStorageKey: 'sat.session.v1',
 };
