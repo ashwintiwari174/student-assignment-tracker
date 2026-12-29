@@ -225,9 +225,47 @@ def redoc():
 
 @app.get("/health", tags=["Health"], summary="Health check")
 def health(factory: RepositoryFactory = Depends(get_factory)):
-    """Returns 200 OK if the API is running, plus the active storage backend."""
-    return {
-        "status": "ok",
+    """Return API and storage health.
+
+    For the database backend this performs a real MongoDB ping, so a broken
+    connection reports 503 instead of a misleading 200.
+    """
+    storage = factory.storage_type.lower()
+    ready = factory.ping()
+    if storage != "database":
+        return {
+            "status": "ok",
+            "service": "Student Assignment Tracker API",
+            "storage": storage,
+        }
+
+    payload = {
+        "status": "ok" if ready else "degraded",
         "service": "Student Assignment Tracker API",
-        "storage": factory.storage_type.lower(),
+        "storage": storage,
+        "database": "connected" if ready else "unreachable",
     }
+    if not ready:
+        return JSONResponse(status_code=503, content=payload)
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# Database errors — surface a clear 503 instead of an opaque 500
+# ---------------------------------------------------------------------------
+
+try:  # pragma: no cover - pymongo is a runtime dependency in production
+    from pymongo.errors import PyMongoError
+except Exception:  # pragma: no cover
+    PyMongoError = None
+
+if PyMongoError is not None:
+    @app.exception_handler(PyMongoError)
+    async def database_error_handler(request: Request, exc: Exception):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "DatabaseUnavailable",
+                "detail": "The database is currently unreachable. Please try again shortly.",
+            },
+        )

@@ -109,6 +109,20 @@ class RepositoryFactory:
     def storage_type(self) -> str:
         return self._storage_type
 
+    def ping(self) -> bool:
+        """Return True when the configured storage backend is reachable.
+
+        In-memory and filesystem backends are always ready. The database
+        backend performs a real MongoDB ping so health checks reflect actual
+        connectivity instead of just the configured storage type.
+        """
+        if self._storage_type != "DATABASE":
+            return True
+        try:
+            return self._get_mongo_store().ping()
+        except Exception:
+            return False
+
     # ------------------------------------------------------------------ #
     # Internal helpers — instance cache + creation routing
     # ------------------------------------------------------------------ #
